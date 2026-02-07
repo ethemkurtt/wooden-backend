@@ -17,7 +17,8 @@ router.post('/', protect, admin, upload.single('image'), async (req, res) => {
       });
     }
 
-    const imageUrl = `/uploads/${req.file.filename}`;
+    const baseUrl = process.env.API_URL || '';
+    const imageUrl = baseUrl ? `${baseUrl}/uploads/${req.file.filename}` : `/uploads/${req.file.filename}`;
 
     res.json({
       success: true,
@@ -44,7 +45,10 @@ router.post('/multiple', protect, admin, upload.array('images', 10), async (req,
       });
     }
 
-    const imageUrls = req.files.map(file => `/uploads/${file.filename}`);
+    const baseUrl = process.env.API_URL || '';
+    const imageUrls = req.files.map(file =>
+      baseUrl ? `${baseUrl}/uploads/${file.filename}` : `/uploads/${file.filename}`
+    );
 
     res.json({
       success: true,
@@ -64,7 +68,7 @@ router.post('/multiple', protect, admin, upload.array('images', 10), async (req,
 // @access  Private/Admin
 router.delete('/', protect, admin, async (req, res) => {
   try {
-    const { imageUrl } = req.body;
+    let { imageUrl } = req.body;
     
     if (!imageUrl) {
       return res.status(400).json({
@@ -72,6 +76,10 @@ router.delete('/', protect, admin, async (req, res) => {
         message: 'Dosya yolu gerekli'
       });
     }
+
+    // Tam URL verilmişse /uploads/... kısmını al
+    const uploadsMatch = imageUrl.match(/\/uploads\/[^/]+$/);
+    if (uploadsMatch) imageUrl = uploadsMatch[0];
 
     const filePath = path.join(__dirname, '..', imageUrl);
     
