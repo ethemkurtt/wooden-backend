@@ -1,0 +1,24 @@
+{
+  "name": "wooden-backend",
+  "main": "src/index.js",
+  "compatibility_date": "2026-02-09",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Worker'ı MongoDB sunucusuna yakın çalıştır (bağlantı hızını artırır)
+  "placement": { "mode": "smart" }
+
+  // R2 bucket for file uploads (etkinleştirmek için):
+  // 1. Cloudflare Dashboard > R2 > Activate
+  // 2. npx wrangler r2 bucket create wooden-uploads
+  // 3. Aşağıdaki satırları açın:
+  // "r2_buckets": [
+  //   {
+  //     "binding": "UPLOADS_BUCKET",
+  //     "bucket_name": "wooden-uploads"
+  //   }
+  // ]
+
+  // Environment variables (secrets) - set with:
+  // npx wrangler secret put MONGODB_URI
+  // npx wrangler secret put JWT_SECRET
+}
